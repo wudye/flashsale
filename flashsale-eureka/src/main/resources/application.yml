@@ -1,0 +1,37 @@
+spring:
+  application:
+#    name: registry
+#  config:
+#    import: "optional:configserver:http://localhost:8888"
+#  cloud:
+#    config:
+#      fail-fast: true
+#      username: user
+#      password: password
+
+
+eureka:
+  instance:
+    hostname: localhost
+    prefer-ip-address: false
+    instance-id: ${spring.application.name}:${server.port}
+  client:
+    registerWithEureka: false
+    fetchRegistry: false
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka/
+  server:
+    waitTimeInMsWhenSyncEmpty: 0
+
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: ALWAYS
+server:
+  port: 8761

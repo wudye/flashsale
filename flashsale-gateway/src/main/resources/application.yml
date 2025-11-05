@@ -1,0 +1,131 @@
+spring:
+  application:
+    name: gateway
+  config:
+    import: "optional:configserver:http://localhost:8888"
+  cloud:
+    config:
+      fail-fast: true
+      username: user
+      password: password
+
+
+
+
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      default-filters:
+        - name: StripPrefix
+          args:
+            parts: 0
+        - name: RequestRateLimiter
+          args:
+            redis-rate-limiter.replenishRate: 10
+            redis-rate-limiter.burstCapacity: 20
+            redis-rate-limiter.requestedTokens: 1
+            key-resolver: "#{@userKeyResolver}"
+            # 设置 TTL（单位：秒）
+            redis-rate-limiter.expire-after-write: 7200 # 2 hours
+        - name: CircuitBreaker
+          args:
+            name: default
+            fallbackUri: forward:/fallback/default
+      routes:
+        - id: account-route
+          uri: lb://ACCOUNT
+          predicates:
+            - Path=/api/account/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 10
+                redis-rate-limiter.burstCapacity: 20
+                requestedTokens: 1
+                key-resolver: "#{@userKeyResolver}"
+                # 设置 TTL（单位：秒）
+                redis-rate-limiter.expire-after-write: 60
+            - name: CircuitBreaker
+              args:
+                name: cb-account
+                fallbackUri: forward:/fallback/account
+        - id: payment-route
+          uri: lb://PAYMENT
+          predicates:
+            - Path=/api/payment/**
+
+
+
+
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+eureka:
+  instance:
+    hostname: localhost
+    prefer-ip-address: false
+    instance-id: ${spring.application.name}:${server.port}
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka
+
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      default:
+        registerHealthIndicator: true
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 5s
+        failureRateThreshold: 50
+        slowCallRateThreshold: 100
+        slowCallDurationThreshold: 2s
+      cb-account:
+        registerHealthIndicator: true
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+  timelimiter:
+    instances:
+      default:
+        timeoutDuration: 3s
+  retry:
+    instances:
+      cb-account:
+        maxAttempts: 3
+        waitDuration: 500ms
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+
+
+logging:
+  level:
+    root: INFO
+
+
+
+
+
+
+
+
+jwt:
+  secret: bXlTdXBlclNlY3JldEtleU15U3VwZXJTZWNyZXRLZXkzMg==
+
+server:
+  port: 8008
+
+
+
+

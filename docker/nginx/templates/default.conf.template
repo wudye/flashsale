@@ -1,0 +1,9 @@
+server {
+    listen       80;
+    server_name  www.flashsale.com;
+
+    location /flashsale/web/ {
+        proxy_pass  http://gheng.vaiwan.cn/flashsale/web/;
+    }
+
+}

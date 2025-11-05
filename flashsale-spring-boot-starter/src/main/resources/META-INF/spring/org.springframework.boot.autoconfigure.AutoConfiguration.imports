@@ -1,0 +1,2 @@
+com.mwu.autoconfigure.oauth2.GkOAuth2ClientAutoConfiguration
+com.mwu.autoconfigure.oss.MinioAutoConfiguration
