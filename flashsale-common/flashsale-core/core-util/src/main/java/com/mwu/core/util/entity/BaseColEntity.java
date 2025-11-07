@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 
 @Data
 @MappedSuperclass
-@EntityListeners(AuditingEntityListener.class)
+//@EntityListeners(AuditingEntityListener.class)
 public class BaseColEntity implements Serializable {
     @Serial
     private static final long serialVersionUID = 5844391225728004746L;

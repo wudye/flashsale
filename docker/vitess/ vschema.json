@@ -1,0 +1,13 @@
+{
+  "sharded": true,
+  "vindexes": {
+    "xxhash": { "type": "xxhash" }
+  },
+  "tables": {
+    "success_killed": {
+      "column_vindexes": [
+        { "column": "seckill_id", "name": "xxhash" }
+      ]
+    }
+  }
+}

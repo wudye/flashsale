@@ -7,7 +7,7 @@ import lombok.Getter;
 /**
  * 系统响应码
  *
- * @since 2020-08-02
+ *
  */
 @AllArgsConstructor
 @Getter

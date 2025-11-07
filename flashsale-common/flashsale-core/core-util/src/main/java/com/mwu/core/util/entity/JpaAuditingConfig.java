@@ -8,12 +8,12 @@ import org.springframework.data.domain.AuditorAware;
 /*
  启用 JPA 审计并把 AuditorAware 注册为 Spring Bean（确保此类包在组件扫描范围内）
 */
-@Configuration
-@EnableJpaAuditing
+//@Configuration
+//@EnableJpaAuditing
 public class JpaAuditingConfig {
 
-    @Bean
-    public AuditorAware<String> auditorAware() {
-        return new SecurityAuditorAware();
-    }
+//    @Bean
+//    public AuditorAware<String> auditorAware() {
+//        return new SecurityAuditorAware();
+//    }
 }

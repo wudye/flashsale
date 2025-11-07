@@ -5,8 +5,8 @@ import lombok.Getter;
 /**
  * 秒杀场景枚举
  *
- * @author techa03
- * @date 2019/4/4
+ * 
+ * 
  */
 @Getter
 public enum SeckillSolutionEnum {

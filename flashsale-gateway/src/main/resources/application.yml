@@ -1,6 +1,8 @@
 spring:
   application:
-    name: gateway
+    name: flashsale-gateway
+  profiles:
+    active: dev
   config:
     import: "optional:configserver:http://localhost:8888"
   cloud:
@@ -12,7 +14,29 @@ spring:
 
 
 
+
     gateway:
+      ##开启网关日志监控
+      httpserver:
+        wiretap: true
+      # 控制权重路由功能是否启用。当设置为 false 时，权重路由功能被禁用，网关不会根据权重值进行流量分配
+      predicate:
+        weight:
+          enabled: false
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowCredentials: true
+            allowedOriginPatterns: "*"
+            allowedHeaders: "*"
+            allowedMethods: "*"
+      # 主要用于控制网关与后端服务之间的通信行为
+      httpclient:
+        # 启用了一个不安全的信任管理器（useInsecureTrustManager: true），允许网关忽略 SSL 证书验证。这通常用于开发或测试环境
+        ssl:
+          useInsecureTrustManager: true
+        connect-timeout: 1000
+        response-timeout: 5s
       discovery:
         locator:
           enabled: true
@@ -29,49 +53,36 @@ spring:
             key-resolver: "#{@userKeyResolver}"
             # 设置 TTL（单位：秒）
             redis-rate-limiter.expire-after-write: 7200 # 2 hours
-        - name: CircuitBreaker
-          args:
-            name: default
-            fallbackUri: forward:/fallback/default
+#        - name: CircuitBreaker
+#          args:
+#            name: default
+#            fallbackUri: forward:/fallback/default
       routes:
-        - id: account-route
-          uri: lb://ACCOUNT
+        - id: oauth2-auth-server
+          uri: lb://oauth2-auth-server
           predicates:
-            - Path=/api/account/**
+            - Path=/oauth/**,/.well-known/jwks.json
+        - id: oauth2-resource-server
+          uri: lb://oauth2-resource-server
+          predicates:
+            - Path=/api/v5/user
+        - id: goodskill-admin
+          uri: lb://goodskill-admin
+          predicates:
+            - Path=/admin/**
           filters:
-            - name: RequestRateLimiter
-              args:
-                redis-rate-limiter.replenishRate: 10
-                redis-rate-limiter.burstCapacity: 20
-                requestedTokens: 1
-                key-resolver: "#{@userKeyResolver}"
-                # 设置 TTL（单位：秒）
-                redis-rate-limiter.expire-after-write: 60
-            - name: CircuitBreaker
-              args:
-                name: cb-account
-                fallbackUri: forward:/fallback/account
-        - id: payment-route
-          uri: lb://PAYMENT
+            - StripPrefix=1
+        - id: prefixpath_route
+          uri: lb://goodskill-web
           predicates:
-            - Path=/api/payment/**
+            - Path=/api/test
+          filters:
+            - RedirectTo=302, https://www.baidu.com, true
 
 
 
 
 
-  data:
-    redis:
-      host: ${REDIS_HOST:localhost}
-      port: ${REDIS_PORT:6379}
-eureka:
-  instance:
-    hostname: localhost
-    prefer-ip-address: false
-    instance-id: ${spring.application.name}:${server.port}
-  client:
-    serviceUrl:
-      defaultZone: http://localhost:8761/eureka
 
 
 resilience4j:
@@ -108,11 +119,29 @@ resilience4j:
         enableExponentialBackoff: true
         exponentialBackoffMultiplier: 2
 
+management:
+  endpoint:
+    gateway:
+      enabled: true
+
+
+
+#接口白名单
+security:
+  ignore:
+    ##普通接口白名单
+    whiteUrl:
+      - "/api/auth/login"
+      - "/api/web/**"
+    ##登录用户接口白名单
+    loginUserWhiteUrls:
+      - "/api/xxx"
+      -
+
 
 logging:
   level:
-    root: INFO
-
+    reactor.netty: info
 
 
 
@@ -124,7 +153,7 @@ jwt:
   secret: bXlTdXBlclNlY3JldEtleU15U3VwZXJTZWNyZXRLZXkzMg==
 
 server:
-  port: 8008
+  port: 80
 
 
 

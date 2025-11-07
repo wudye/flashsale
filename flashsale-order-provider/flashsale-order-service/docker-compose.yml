@@ -1,0 +1,6 @@
+services:
+  flashsalemongo:
+    build: .
+    container_name: flashsalemongo
+    volumes:
+      - /logs/flashsale-order/:/logs/flashsale-order

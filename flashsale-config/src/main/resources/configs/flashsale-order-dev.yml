@@ -1,0 +1,143 @@
+spring:
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration
+  kafka:
+    bootstrap-servers: http://kafka:9092
+  elasticsearch:
+    uris: http://elasticsearch:9200
+
+
+
+  mvc:
+    # json格式请求前台到后台的格式转换
+    format:
+      date: yyyy-MM-dd HH:mm:ss
+      date-time: yyyy-MM-dd HH:mm:ss
+      time: HH:mm:ss
+  datasource:
+    url: jdbc:mysql://localhost:3306/flashsale?useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&transformedBitIsBoolean=true&allowMultiQueries=true&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: ${DB_PASSWORD:123456789} # Default value for development
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      minimum-idle: 5
+      maximum-pool-size: 20
+      idle-timeout: 30000
+      pool-name: HikariPool
+      connection-timeout: 30000
+      max-lifetime: 60000
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  data:
+    redis:
+      port: 6379
+      host: redis
+      password: 123456
+    sentinel:
+      transport:
+        port: 8719
+        ## 默认端口8080，已改为自定义18088端口，通过http://127.0.0.1:18088/#/dashboard访问
+        dashboard: localhost:18088
+    mongodb:
+      database: test
+      auto-index-creation: true
+  #此配置启用了 ANSI 输出格式，并设置为始终启用（ALWAYS）。这通常用于控制日志或控制台输出的颜色格式，以便更清晰地查看日志信息。
+  output:
+    ansi:
+      enabled: ALWAYS
+  # 这里禁用了 Spring Cloud LoadBalancer 的重试功能（retry.enabled: false）。这意味着在服务调用失败时，应用不会自动重试，从而避免潜在的性能问题或不必要的延迟
+  cloud:
+    loadbalancer:
+      retry:
+        enabled: false
+    # 这部分配置为 OpenFeign 客户端设置了默认的超时时间，其中连接超时时间为 2000 毫秒，读取超时时间为 4000 毫秒。这些设置确保了远程服务调用在超时后会快速失败，从而提高系统的响应性和稳定性。
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 2000 # 连接超时时间，单位为毫秒
+            read-timeout: 4000 # 读取超时时间，单位为毫秒
+
+
+resilience4j:
+  ratelimiter:
+    instances:
+      default:
+        limitForPeriod: 50        # 每个刷新周期允许的请求数
+        limitRefreshPeriod: 1s    # 刷新周期
+        timeoutDuration: 0        # 获取令牌的等待时间
+  circuitbreaker:
+    instances:
+      default:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 100
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+  timelimiter:
+    instances:
+      default:
+        timeoutDuration: 4s
+
+
+eureka:
+  instance:
+    hostname: localhost
+    prefer-ip-address: false
+    instance-id: ${spring.application.name}:${server.port}
+  client:
+    serviceUrl:
+      defaultZone: http://localhost:8761/eureka
+
+minio:
+  endpoint: http://localhost:9000
+  accessKey: admin
+  secretKey: 123456789
+  bucketName: flashsale
+
+management:
+  endpoint:
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: '*'
+
+
+logging:
+  level:
+    org:
+      springframework:
+        data:
+          mongodb: debug
+
+############## Sa-Token 配置 (文档: https://sa-token.cc) ##############
+#sa-token:
+#  # token 名称（同时也是 cookie 名称）
+#  token-name: access_token
+#  # token 有效期（单位：秒） 默认7天，-1 代表永久有效
+#  timeout: 604800
+#  # token 最低活跃频率（单位：秒），如果 token 超过此时间没有访问系统就会被冻结，默认-1 代表不限制，永不冻结
+#  active-timeout: -1
+#  # 是否允许同一账号多地同时登录 （为 true 时允许一起登录, 为 false 时新登录挤掉旧登录）
+#  is-concurrent: true
+#  # 在多人登录同一账号时，是否共用一个 token （为 true 时所有登录共用一个 token, 为 false 时每次登录新建一个 token）
+#  is-share: true
+#  # token 风格（默认可取值：uuid、simple-uuid、random-32、random-64、random-128、tik）
+#  token-style: simple-uuid
+#  # 是否输出操作日志
+#  is-log: true
+#  # 关闭banner打印
+#  is-print: true

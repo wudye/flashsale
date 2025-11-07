@@ -4,6 +4,12 @@ server:
 spring:
   profiles:
     active: dev
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 50MB
+      max-request-size: 50MB
+      file-size-threshold: 0KB
   application:
     name: flashsale-common
   config:
@@ -44,7 +50,6 @@ spring:
 # flyway.enabled: false 表示 Flyway 功能被禁用。这意味着即使 Flyway 的依赖已添加到项目中，应用启动时也不会自动执行数据库迁移操作。
   flyway:
     enabled: true
-    url: jdbc:mysql://localhost:3306/flashsale?useSSL=false&serverTimezone=UTC
     user: root
     password: 123456789
     # baseline-on-migrate: true 的作用是允许 Flyway 在已有的数据库 schema 上执行迁移操作，而不会尝试重新执行历史迁移脚本。这对于已经存在的数据库初始化非常有用，可以避免重复执行迁移脚本导致的错误

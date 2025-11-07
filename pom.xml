@@ -19,6 +19,11 @@
         <module>flashsale-eureka</module>
         <module>flashsale-config</module>
         <module>flashsale-gateway</module>
+        <module>flashsale-seckill-provider</module>
+        <module>flashsale-order-provider</module>
+        <module>flashsale-order-provider/flashsale-order-api</module>
+        <module>vitess</module>
+        <module>kibna</module>
 
     </modules>
 

@@ -1,0 +1,200 @@
+package com.mwu.service.controller;
+
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
+import org.springframework.data.domain.Page;
+import com.mwu.api.dto.ExposerDTO;
+import com.mwu.api.service.GoodsEsService;
+import com.mwu.api.service.GoodsService;
+import com.mwu.api.service.SeckillService;
+import com.mwu.api.vo.SeckillVO;
+
+import com.mwu.core.util.info.Result;
+import com.mwu.service.util.UploadFileUtil;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.Parameters;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
+import lombok.SneakyThrows;
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.ui.Model;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import com.mwu.service.pojo.dto.ResponseDTO;
+
+import java.io.IOException;
+import java.util.List;
+
+/**
+ * 
+ * 
+ */
+@Tag(name = "秒杀管理")
+@Controller
+@RequestMapping("/seckill")
+@Validated
+@Slf4j
+public class SeckillController {
+    private final Logger logger = LoggerFactory.getLogger(this.getClass());
+    @Resource
+    private SeckillService seckillService;
+    @Resource
+    private GoodsService goodsService;
+    @Resource
+    private GoodsEsService goodsEsService;
+    @Resource
+    private UploadFileUtil uploadFileUtil;
+
+    @Operation(summary = "秒杀列表", description = "分页显示秒杀列表")
+    @Parameters({
+            @Parameter(name = "offset", description = "当前页数", required = true),
+            @Parameter(name = "limit", description = "每页显示的记录数", required = true)})
+    @GetMapping(value = "/list")
+    /*
+    @CircuitBreaker :
+    Monitors failures and opens the circuit if the failure rate exceeds the threshold.
+    fallbackMethod specifies a method to call when the circuit is open or an error occurs.
+    @RateLimiter :
+    Limits the number of calls to the method within a specified time window.
+            Useful for preventing abuse or overloading the system.
+
+
+     */
+    @CircuitBreaker(name = "seckillList", fallbackMethod = "fallbackForSeckillList")
+    @RateLimiter(name = "seckillList")
+    public String list(
+            Model model,
+            @RequestParam(name = "offset", required = false, defaultValue = "0") int offset,
+            @RequestParam(name = "limit", required = false, defaultValue = "4") int limit,
+            @RequestParam(name = "goodsName", required = false) String goodsName) {
+        Page<SeckillVO> pageInfo = seckillService.getSeckillList(offset, limit, goodsName);
+        long totalNum = pageInfo.getTotalElements();           // 总条目数（Spring Data）
+        List<SeckillVO> content = pageInfo.getContent();       // 当前页数据列表（Spring Data）
+        int totalPages = pageInfo.getTotalPages();             // 总页数（Spring Data）
+
+        model.addAttribute("list", content);
+        model.addAttribute("totalNum", totalNum);
+        model.addAttribute("pageNum", totalPages);
+        model.addAttribute("limit", limit);
+        return "list";
+    }
+    public String fallbackForSeckillList(Model model, int offset, int limit, String goodsName, Exception e) {
+        log.error("Fallback triggered for seckillList due to: {}", e.getMessage());
+        model.addAttribute("error", "Service is temporarily unavailable. Please try again later.");
+        return "fallback";
+    }
+    @GetMapping(value = "/{seckillId}/detail")
+    public String detail(@PathVariable("seckillId") Long seckillId, Model model) {
+        if (seckillId == null) {
+            return "redirect:/seckill/list";
+        }
+        SeckillVO seckillInfo;
+        seckillInfo = seckillService.findById(seckillId);
+        if (seckillInfo == null) {
+            return "forward:/seckill/list";
+        }
+        model.addAttribute("seckillInfo", seckillInfo);
+        return "detail";
+
+    }
+
+    @PostMapping(value = "/{seckillId}/exposer", produces = {
+            "application/json;charset=UTF-8"})
+    @ResponseBody
+    public Result<ExposerDTO> exposer(@PathVariable("seckillId") Long seckillId) {
+        Result<ExposerDTO> result;
+        try {
+            ExposerDTO exposerDTO = seckillService.exportSeckillUrl(seckillId);
+            result = Result.ok(exposerDTO);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            result = Result.fail(e.getMessage());
+        }
+        return result;
+    }
+
+
+    @PostMapping(value = "/create")
+    public String addSeckill(SeckillVO seckill) {
+        seckillService.save(seckill);
+        return null;
+    }
+
+    @GetMapping(value = "/new")
+    public String toAddSeckillPage() {
+        return "seckill/addSeckill";
+    }
+
+    @GetMapping(value = "/{seckillId}/delete")
+    public String delete(@PathVariable("seckillId") Long seckillId) {
+        seckillService.removeBySeckillId(seckillId);
+        return null;
+    }
+
+    @Transactional
+    @GetMapping(value = "/{seckillId}/edit")
+    public String edit(Model model, @PathVariable("seckillId") Long seckillId) {
+        model.addAttribute("seckillInfo", seckillService.getInfoById(seckillId));
+        return "seckill/edit";
+    }
+
+    @Transactional
+    @PostMapping(value = "/{seckillId}/update")
+    public String update(SeckillVO seckill) {
+        seckillService.saveOrUpdateSeckill(seckill);
+        return null;
+    }
+
+    /**
+     * 进入支付宝二维码支付页面
+     *
+     * @param QRfilePath
+     * @return
+     * @throws IOException
+     */
+    @RequestMapping(value = "/pay/Qrcode/{QRfilePath}", method = RequestMethod.GET)
+    public String payTransaction(@PathVariable("QRfilePath") String QRfilePath, Model model) throws IOException {
+        model.addAttribute("QRfilePath", QRfilePath);
+        return "seckill/payByQrcode";
+    }
+
+
+    /**
+     * 上传商品图片
+     *
+     * @param file 图片源文件
+     * @return String
+     */
+    @SneakyThrows
+    @Transactional
+    @RequestMapping(value = "/upload/{seckillId}/create", method = RequestMethod.POST)
+    public String uploadPhoto(@RequestParam("file") MultipartFile file, @RequestParam("seckillId") Long seckillId) {
+        SeckillVO seckill = seckillService.findById(seckillId);
+        String url = uploadFileUtil.uploadFile(file);
+        goodsService.uploadGoodsPhoto(seckill.getGoodsId(), url);
+        return url;
+    }
+
+    /**
+     * 根据商品名称检索商品
+     *
+     * @param goodsName 商品名称，模糊匹配
+     * @return 包含商品名称和高亮显示的商品名称html内容
+     */
+    @GetMapping(value = "/goods/search/{goodsName}", produces = {
+            "application/json;charset=UTF-8"})
+    @ResponseBody
+    public ResponseDTO searchGoods(@PathVariable("goodsName") String goodsName) {
+        List goodsList = goodsEsService.searchWithNameByPage(goodsName);
+        ResponseDTO responseDto = ResponseDTO.ok();
+        responseDto.setData(goodsList.toArray());
+        return responseDto;
+    }
+
+}

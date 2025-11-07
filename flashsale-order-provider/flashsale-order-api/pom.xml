@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.mwu</groupId>
+        <artifactId>flash-sale</artifactId>
+        <version>1.0-SNAPSHOT</version>
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>flashsale-order-api</artifactId>
+
+    <properties>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+    <dependencies>
+        <!-- spring-data-commons 提供了 Repository 抽象
+        （如 Repository, CrudRepository, PagingAndSortingRepository）、Page/Pageable 等通用接口。 -->
+        <dependency>
+            <groupId>org.springframework.data</groupId>
+            <artifactId>spring-data-commons</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+        </dependency>
+        <!-- 提供 OpenFeign 的 API/注解（如 @FeignClient、契约接口等），用于声明式定义远程 HTTP 客户端。
+适合在 API 模块只定义客户端接口时使用：只需要 core 的类/注解编译通过，真正运行时可以由另一个模块提供实现（starter）。
+若要在应用中完整运行 Feign，通常更推荐使用 spring-cloud-starter-openfeign（包含实现和自动配置）；或在运行模块同时引入具体的 Feign 实现和 Spring Boot starter。
+版本通常由父 POM/BOM 管理，POM 中不显式写版本是正常的。
+            -->
+
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-openfeign-core</artifactId>
+        </dependency>
+
+        <!--
+        这是 Spring Cloud Stream 的核心库，用来把微服务做成事件驱动的应用：提供对消息中间件（Kafka、RabbitMQ 等）的一致抽象（binder）、声明式/函数式绑定注解与契约、消息序列化/转换、分区/消费组等功能。
+在 pom.xml 中出现说明这个模块在编译时需要引用这些 API，例如定义绑定接口、消息 DTO、或使用 @EnableBinding / 函数式 binder 类型。
+\<scope>provided\</scope> 的含义：仅在编译时可见，打包时不会把该依赖包含进来。适用场景：
+这个模块只是一个 API/接口模块，不负责运行，运行时由其他模块或容器提供 Spring Cloud Stream 实现（例如上层服务依赖了具体的 starter/binder）。
+若该模块要独立运行（作为 Spring Boot 应用），不要用 provided，应使用普通依赖或更常见的 spring-cloud-starter-stream-*（例如 Kafka/Rabbit 的 starter），以确保运行时有实现。
+        -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-stream</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <!--用来提供 Spring Cloud 的通用接口与基础设施（供其他 Spring Cloud 子项目和你的代码在编译时使用）。要点说明：
+功能概览：提供云相关的通用抽象和工具类，例如服务发现/客户端抽象（DiscoveryClient、ServiceInstance 等）、负载均衡相关接口、与 Spring Cloud 各模块共享的上下文/事件/工具类等。
+典型用途：当 API 模块或库需要引用这些接口类型（例如定义依赖于 DiscoveryClient 的接口或使用 Spring Cloud 的公共注解/工具）时，在 POM 中添加该依赖是合理的。
+运行时说明：spring-cloud-commons 只提供通用 API，具体实现（Eureka/Consul、load‑balancer、context 刷新等）由相应的 starter 或 binder 在运行时提供（通常由父 POM/BOM 管理版本并在运行模块引入具体 starter）。
+建议：如果你的模块只包含 DTO/简单接口且未直接引用该包的类型，可以移除以减少依赖；如果代码中引用了其类或注解，保留即可。
+        -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-commons</artifactId>
+        </dependency>
+    </dependencies>
+
+</project>

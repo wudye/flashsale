@@ -4,8 +4,8 @@ import java.io.Serial;
 
 /**
  *
- * @author heng
- * @date 2016/7/16
+ * 
+ * 
  */
 public class SeckillException extends RuntimeException {
 	@Serial

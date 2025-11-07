@@ -8,8 +8,8 @@ import lombok.Data;
 
 /**
  * 模拟秒杀请求
- * @author techa03
- * @since 2020/12/29
+ * 
+ * 
  */
 @Data
 public class SeckillWebMockRequestDTO {

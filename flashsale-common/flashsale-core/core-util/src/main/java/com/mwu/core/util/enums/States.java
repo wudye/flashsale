@@ -5,8 +5,8 @@ import lombok.Getter;
 
 /**
  * 秒杀活动状态枚举
- * @author techa03
- * @since 2024/1/20
+ * 
+ *
  */
 @AllArgsConstructor
 @Getter

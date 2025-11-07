@@ -4,7 +4,7 @@ import lombok.Getter;
 
 /**
  * 用户账户登录状态枚举
- * @author heng
+ * 
  */
 @Getter
 public enum UserAccountEnum {

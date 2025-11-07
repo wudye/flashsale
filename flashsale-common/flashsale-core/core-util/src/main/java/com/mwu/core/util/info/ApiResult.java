@@ -6,8 +6,8 @@ import java.io.Serial;
 import java.io.Serializable;
 
 /**
- * @author techa03
- * @date 2020-08-02
+ * 
+ *
  */
 @Data
 public class ApiResult<T> implements Serializable {

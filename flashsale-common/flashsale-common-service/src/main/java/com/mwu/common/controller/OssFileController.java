@@ -3,10 +3,7 @@ package com.mwu.common.controller;
 import com.mwu.common.mode.mongo.FileNameMapping;
 import com.mwu.common.repository.FileNameMappingRepository;
 import com.mwu.core.util.info.Result;
-import io.minio.GetObjectArgs;
-import io.minio.GetPresignedObjectUrlArgs;
-import io.minio.MinioClient;
-import io.minio.PutObjectArgs;
+import io.minio.*;
 import io.minio.errors.*;
 import io.minio.http.Method;
 import lombok.Generated;
@@ -55,6 +52,20 @@ public class OssFileController {
     @PostMapping("/upload")
     public Result<String> uploadFile(@RequestParam("file") MultipartFile file) {
         try{
+
+            /*
+            boolean exists = minioClient.bucketExists(
+                    BucketExistsArgs.builder().bucket(bucketName).build());
+            if (exists) {
+                log.info("MinIO bucket '{}' already exists", bucketName);
+            } else {
+                log.info("Creating MinIO bucket '{}'", bucketName);
+                minioClient.makeBucket(MakeBucketArgs.builder().bucket(bucketName).build());
+                log.info("Bucket '{}' created", bucketName);
+            }
+
+             */
+            System.out.println("upload file");
             String fileMd5 = DigestUtils.md5Hex(file.getInputStream());
 
             Optional<FileNameMapping> existingMapping = fileNameMappingRepository.findFirstByFileMd5(fileMd5);
@@ -73,6 +84,7 @@ public class OssFileController {
                                 .build()
                 );
             }
+            System.out.println("after put object");
             String id = UUID.randomUUID().toString().replace("-", "");
             FileNameMapping fileNameMapping = new FileNameMapping();
             fileNameMapping.setId(id);
@@ -91,6 +103,8 @@ public class OssFileController {
 
     }
     /**
+     * 82b25d2cbd5447168b745b17460d974e
+     * 82b25d2cbd5447168b745b17460d974e
      * 处理文件下载请求
      * 根据请求参数 responseType 的不同，可以选择直接返回文件内容（以二进制形式）或返回文件的下载 URL。
      *

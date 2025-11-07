@@ -8,8 +8,8 @@ package com.mwu.core.util.util;//package com.goodskill.core.util;
 ///**
 // * 生成项目结构的工具类
 // *
-// * @author heng
-// * @date 2018/08/20
+// * 
+// * 
 // *
 // */
 //public class GenerateProjectTreeUtil {

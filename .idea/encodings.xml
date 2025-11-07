@@ -13,9 +13,19 @@
     <file url="file://$PROJECT_DIR$/flashsale-config/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/flashsale-eureka/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/flashsale-gateway/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flashsale-order-provider/flashsale-order-api/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flashsale-order-provider/flashsale-order-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flashsale-order-provider/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flashsale-order-provider/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flashsale-seckill-provider/flashsale-api/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flashsale-seckill-provider/flashsale-service/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flashsale-seckill-provider/src/main/java" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/flashsale-seckill-provider/src/main/resources" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/flashsale-spring-boot-starter/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/flashsale-spring-boot-starter/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/kibna/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/src/main/java" charset="UTF-8" />
     <file url="file://$PROJECT_DIR$/src/main/resources" charset="UTF-8" />
+    <file url="file://$PROJECT_DIR$/vitess/src/main/java" charset="UTF-8" />
   </component>
 </project>

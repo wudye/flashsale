@@ -1,0 +1,29 @@
+server:
+  # 表示服务器将在启动时随机分配一个可用端口，而不是使用默认的 8080 端口。这种配置通常用于测试环境或需要避免端口冲突的场景。例如，当多个实例在同一台机器上运行时，随机端口可以防止端口占用问题。
+  port: 0
+  shutdown: graceful
+  # 在优雅关闭模式下，Spring Boot 会在接收到关闭信号时完成当前正在处理的请求，并释放资源后再停止应用。这种方式有助于避免因强制关闭导致的未完成任务或资源泄漏问题。
+
+spring:
+  profiles:
+    active: dev
+  application:
+    name: flashsale-order
+  main:
+    allow-circular-references: true
+    # pring Boot 2.6 及以上版本会禁止循环依赖，以避免潜在的设计问题或运行时错误。然而，在某些情况下（例如遗留代码或复杂的依赖关系），可能需要显式启用循环依赖支持。通过设置该属性为 true，Spring 会尝试通过三级缓存机制解决循环依赖问题
+  config:
+    import: "optional:configserver:http://localhost:8888"
+  cloud:
+    config:
+      fail-fast: true
+      username: user
+      password: password
+
+
+
+
+
+
+
+

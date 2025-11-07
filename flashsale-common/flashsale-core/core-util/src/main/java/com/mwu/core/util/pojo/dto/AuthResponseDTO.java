@@ -7,8 +7,8 @@ import lombok.NoArgsConstructor;
 
 /**
  * 用户鉴权服务响应
- * @author techa03
- * @since 2020/12/26
+ * 
+ * 
  */
 @Data
 @NoArgsConstructor
